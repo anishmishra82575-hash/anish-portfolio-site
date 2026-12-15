@@ -1,0 +1,106 @@
+/* ===== Edit page (Owner Mode only) =====
+   Uses the same variables as style.css. Nothing here shows for visitors. */
+
+.se-bar { display: none; }
+body.owner-mode .se-bar {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 96px));
+  pointer-events: none; /* only the buttons themselves catch clicks, so the bar never blocks the page */
+}
+.se-bar > * { pointer-events: auto; }
+.se-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.se-more { padding: 12px 18px; font-size: 0.85rem; }
+.se-status {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+}
+.se-status:empty { display: none; }
+.se-toggle { box-shadow: 0 10px 26px color-mix(in srgb, color-mix(in srgb, var(--bg) 30%, transparent) 30%, transparent); }
+.se-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  box-shadow: 0 14px 32px color-mix(in srgb, color-mix(in srgb, var(--bg) 30%, transparent) 30%, transparent);
+}
+.se-tools[hidden] { display: none; }
+.se-hint, .se-count, .se-status { margin: 0; color: var(--text-muted); font-size: 0.82rem; line-height: 1.5; }
+.se-status { color: var(--text); }
+.se-status.error { color: var(--danger); }
+.se-tool-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* What can be edited */
+body.site-editing [data-se-edit] {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+  outline: 1px dashed var(--white);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+body.site-editing h1 [data-se-edit] { outline-color: transparent; }
+body.site-editing [data-se-edit]:hover { outline: 1px dashed var(--white); }
+body.site-editing [data-se-edit]:focus { outline: 2px solid var(--accent); background: var(--surface-2); }
+body.site-editing [data-se-link] {
+  cursor: pointer;
+  outline: 1px dashed var(--accent);
+  outline-offset: 3px;
+}
+body.site-editing [data-se-link]:hover { outline-style: solid; }
+
+/* Keep things still while editing */
+body.site-editing .strip-track { animation-play-state: paused; }
+
+/* Button / link popup */
+.se-pop {
+  position: fixed;
+  z-index: 75;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  box-shadow: 0 18px 40px color-mix(in srgb, color-mix(in srgb, var(--bg) 30%, transparent) 30%, transparent);
+}
+.se-pop label { font-size: 0.82rem; font-weight: 600; }
+.se-pop input {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--white);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.se-pop input:disabled { opacity: 0.55; }
+.se-pop input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.se-pop-note { margin: 0; color: var(--text-muted); font-size: 0.78rem; line-height: 1.5; }
+.se-pop-msg { margin: 0; min-height: 1.1em; color: var(--text-muted); font-size: 0.82rem; }
+.se-pop-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 860px) {
+  body.owner-mode .se-bar { left: 10px; bottom: 10px; }
+}
+
+body.site-editing .portfolio-cta [data-se-edit]:focus,
+body.site-editing .price-card:not(.is-featured) [data-se-edit]:focus {
+  outline-color: var(--on-white);
+}
+
+body.site-editing .panel-highlight [data-se-edit]:focus {
+  outline-color: var(--on-accent);
+}

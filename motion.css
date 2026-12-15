@@ -1,0 +1,264 @@
+/* ===== Motion layer v3: clearly visible, still premium =====
+   1. Aurora: big lime light blobs drift slowly behind the whole page, plus a light that follows your cursor
+   2. Custom cursor: dot + ring that grows on links and says "View" on thumbnails
+   3. 3D tilt on cards (they lean toward your cursor), with a light sheen on portfolio cards
+   4. Giant outlined section words that slide sideways as you scroll
+   5. Magnetic buttons, rolling headline word, heading and card reveals, light grain
+   Delete this file and its <link> / <script> in index.html to remove all of it. */
+
+:root { --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ---------- Film grain ---------- */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
+}
+
+/* ---------- 1. Aurora + grid + cursor light (fixed behind the whole page) ---------- */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  --sx: 1000;
+  --sy: 220;
+  --gy: 0;
+}
+
+.ambient-blob {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  will-change: translate, scale;
+}
+.ambient-blob.b1 {
+  width: 64vmax;
+  left: -20vmax;
+  top: -24vmax;
+  background: radial-gradient(circle, rgba(198, 244, 50, 0.3) 0%, rgba(198, 244, 50, 0.1) 42%, transparent 68%);
+  animation: blob-a 16s ease-in-out infinite alternate;
+}
+.ambient-blob.b2 {
+  width: 56vmax;
+  right: -22vmax;
+  top: 28vh;
+  background: radial-gradient(circle, rgba(198, 244, 50, 0.2) 0%, rgba(198, 244, 50, 0.06) 45%, transparent 68%);
+  animation: blob-b 21s ease-in-out infinite alternate;
+}
+.ambient-blob.b3 {
+  width: 48vmax;
+  left: 22vw;
+  bottom: -28vmax;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, transparent 66%);
+  animation: blob-c 25s ease-in-out infinite alternate;
+}
+@keyframes blob-a { from { translate: 0 0; scale: 1; } to { translate: 20vmax 14vmax; scale: 1.25; } }
+@keyframes blob-b { from { translate: 0 0; scale: 1.1; } to { translate: -18vmax -10vmax; scale: 0.9; } }
+@keyframes blob-c { from { translate: 0 0; scale: 0.9; } to { translate: 16vmax -12vmax; scale: 1.2; } }
+
+.ambient-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: 0 calc(var(--gy) * -1px);
+  -webkit-mask-image: radial-gradient(75% 65% at 50% 30%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(75% 65% at 50% 30%, #000 0%, transparent 100%);
+}
+
+.ambient-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 760px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(198, 244, 50, 0.22) 0%, rgba(198, 244, 50, 0.08) 38%, transparent 68%);
+  will-change: translate;
+  translate: calc(var(--sx) * 1px - 50%) calc(var(--sy) * 1px - 50%);
+}
+
+@media (max-width: 760px) {
+  .ambient-spot { width: 480px; }
+  .ambient-grid { background-size: 56px 56px; }
+}
+
+/* ---------- 2. Custom cursor (mouse devices only; JS adds .has-cursor) ---------- */
+.has-cursor,
+.has-cursor * { cursor: none !important; }
+.has-cursor input,
+.has-cursor textarea,
+.has-cursor select { cursor: text !important; }
+/* While editing the page, use the normal cursor so the text cursor shows on editable text */
+.has-cursor body.site-editing,
+.has-cursor body.site-editing * { cursor: auto !important; }
+.has-cursor body.site-editing [data-se-edit] { cursor: text !important; }
+.has-cursor body.site-editing [data-se-link] { cursor: pointer !important; }
+body.site-editing .cursor-dot,
+body.site-editing .cursor-ring { display: none; }
+
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+.cursor-ring {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  color: #0A0A0A;
+  font-family: "Inter", sans-serif;
+  font-size: 0.42rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    opacity 0.2s ease,
+    scale 0.3s var(--ease),
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+.cursor-ring.is-visible,
+.cursor-dot.is-visible { opacity: 1; }
+.cursor-ring[data-state="link"] {
+  scale: 1.6;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #FFFFFF;
+}
+.cursor-ring[data-state="view"] {
+  scale: 2.2;
+  background: #C6F432;
+  border-color: #C6F432;
+}
+.cursor-ring[data-state="down"] { scale: 0.8; }
+.cursor-ring[data-state="text"],
+.cursor-dot.is-hidden { opacity: 0; }
+
+/* ---------- 3. 3D tilt on cards ---------- */
+.portfolio-grid,
+.services-grid,
+.process-grid,
+.about-panels { perspective: 1100px; }
+
+.portfolio-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.16), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.portfolio-card:hover::after { opacity: 1; }
+
+/* ---------- 4. Giant outlined section words that slide as you scroll ---------- */
+.bg-host {
+  position: relative;
+  overflow-x: clip;
+}
+.bg-word {
+  position: absolute;
+  right: 3%;
+  top: 24px;
+  z-index: -1;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: clamp(3.5rem, 8vw, 8rem);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.06);
+  user-select: none;
+  pointer-events: none;
+  will-change: translate;
+  translate: var(--wx, 0px) 0;
+}
+
+/* ---------- Magnetic buttons ---------- */
+.primary-btn,
+.nav-cta {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    translate 0.3s var(--ease);
+}
+
+/* ---------- Rolling headline word (a text mask, like a track matte) ---------- */
+.roll {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.04em 0 0.18em;
+  margin: -0.04em 0 -0.18em;
+}
+.roll-word {
+  grid-area: 1 / 1;
+  transform: translateY(115%);
+  opacity: 0;
+  transition: none;
+}
+.roll-word.is-active,
+.roll-word.is-out {
+  transition: transform 0.75s var(--ease), opacity 0.5s ease;
+}
+.roll-word.is-active { transform: translateY(0); opacity: 1; }
+.roll-word.is-out { transform: translateY(-115%); opacity: 0; }
+
+/* ---------- Section headings: fade and rise ---------- */
+.js .kt {
+  opacity: 0;
+  translate: 0 0.3em;
+  transition: opacity 0.8s var(--ease), translate 0.8s var(--ease);
+}
+.js .kt.kt-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* ---------- Staggered card reveals ---------- */
+.js .reveal {
+  scale: 0.96;
+  transition:
+    opacity 0.8s var(--ease) var(--d, 0s),
+    translate 0.8s var(--ease) var(--d, 0s),
+    scale 0.8s var(--ease) var(--d, 0s),
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.js .reveal.is-visible { scale: 1; }
+
+/* ---------- Reduced motion: everything still ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ambient-blob { animation: none; }
+  .js .kt { opacity: 1; translate: none; }
+  .js .reveal { scale: 1; }
+}

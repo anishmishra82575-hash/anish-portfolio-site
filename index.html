@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Preview your YouTube thumbnail in a home feed and on a phone before you upload.">
+  <title>Thumbnail Tester</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Base */
+    :root {
+      color-scheme: dark;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f7f7f5;
+      background: #0A0A0A;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --page: #0A0A0A;
+      --surface: #121212;
+      --surface-raised: #181818;
+      --line: #2b2b2b;
+      --muted: #a4a4a0;
+      --lime: #C6F432;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--page);
+      color: #f7f7f5;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--lime);
+      outline-offset: 3px;
+    }
+
+    .page-shell {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 0 42px;
+    }
+
+    /* Header */
+    .site-header {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #222;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: #f7f7f5;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--lime);
+      color: #0A0A0A;
+      font-size: 13px;
+      letter-spacing: -.06em;
+    }
+
+    .header-note {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Page introduction */
+    .intro {
+      padding: 44px 0 30px;
+    }
+
+    .eyebrow {
+      margin: 0 0 11px;
+      color: var(--lime);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -.055em;
+    }
+
+    .intro-copy {
+      max-width: 590px;
+      margin: 13px 0 0;
+      color: #a4a4a0;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    /* Tester layout and controls */
+    .tester-layout {
+      display: grid;
+      grid-template-columns: minmax(255px, 310px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+      padding-bottom: 60px;
+    }
+
+    .control-panel {
+      display: grid;
+      gap: 22px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .field-label, .section-label {
+      display: block;
+      margin: 0 0 9px;
+      color: #f7f7f5;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .upload-box {
+      display: flex;
+      min-height: 176px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      border: 1px dashed #555;
+      border-radius: 10px;
+      background: #101010;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .upload-box:hover, .upload-box.is-dragging {
+      border-color: var(--lime);
+      background: #15170e;
+    }
+
+    .upload-icon {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      margin-bottom: 12px;
+      place-items: center;
+      border: 1px solid #393939;
+      border-radius: 10px;
+      color: var(--lime);
+      font-size: 21px;
+      line-height: 1;
+    }
+
+    .upload-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .upload-hint {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .upload-message {
+      min-height: 18px;
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .upload-message.is-error { color: #ffb1a8; }
+    .upload-message.is-success { color: var(--lime); }
+
+    .text-field {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid #383838;
+      border-radius: 8px;
+      background: #0d0d0d;
+      color: #f7f7f5;
+      font-size: 13px;
+    }
+
+    .text-field::placeholder { color: #777772; }
+    .text-field:hover { border-color: #60605a; }
+
+    .squint-copy {
+      margin: -2px 0 13px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--lime);
+      cursor: pointer;
+    }
+
+    .range-value {
+      min-width: 40px;
+      color: var(--lime);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* YouTube-style preview area */
+    .preview-area {
+      --preview-bg: #111;
+      --preview-card: #181818;
+      --preview-text: #f4f4f4;
+      --preview-muted: #a7a7a7;
+      min-width: 0;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .preview-area[data-theme="light"] {
+      --preview-bg: #f4f4f4;
+      --preview-card: #fff;
+      --preview-text: #171717;
+      --preview-muted: #606060;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 21px;
+    }
+
+    .preview-heading {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -.025em;
+    }
+
+    .theme-toggle {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid #444;
+      border-radius: 7px;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-toggle:hover { border-color: var(--lime); color: var(--lime); }
+
+    .feed-preview {
+      padding: 19px;
+      border-radius: 10px;
+      background: var(--preview-bg);
+      color: var(--preview-text);
+    }
+
+    .feed-label {
+      margin: 0 0 15px;
+      color: var(--preview-muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .feed-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .video-card { min-width: 0; }
+
+    .thumbnail-frame {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      background: #292929;
+    }
+
+    .thumbnail-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumbnail-image[hidden] { display: none; }
+
+    .duration {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      padding: 3px 5px;
+      border-radius: 3px;
+      background: rgba(0, 0, 0, .86);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .video-info {
+      display: flex;
+      gap: 9px;
+      padding-top: 11px;
+    }
+
+    .avatar {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--lime);
+      color: #111;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .video-copy { min-width: 0; }
+
+    .video-title {
+      display: -webkit-box;
+      overflow: hidden;
+      margin: 0;
+      color: var(--preview-text);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .video-meta {
+      margin: 5px 0 0;
+      color: var(--preview-muted);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    /* Placeholder feed cards */
+    .placeholder-thumb {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: 12px;
+      background: #292929;
+    }
+
+    .placeholder-thumb::before {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #363636 0%, #202020 58%, #303030 100%);
+      content: "";
+    }
+
+    .placeholder-thumb::after {
+      position: relative;
+      width: 46%;
+      height: 7px;
+      border-radius: 4px;
+      background: #555;
+      box-shadow: 0 -13px 0 #404040, 0 -26px 0 #484848;
+      content: "";
+    }
+
+    .placeholder-avatar {
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      border-radius: 50%;
+      background: #3a3a3a;
+    }
+
+    .placeholder-lines {
+      display: grid;
+      flex: 1;
+      gap: 7px;
+      padding-top: 3px;
+    }
+
+    .placeholder-lines span {
+      display: block;
+      width: 95%;
+      height: 7px;
+      border-radius: 4px;
+      background: var(--preview-muted);
+      opacity: .35;
+    }
+
+    .placeholder-lines span:last-child { width: 62%; }
+
+    /* Phone preview */
+    .phone-section {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 10px;
+      background: var(--preview-bg);
+      color: var(--preview-text);
+    }
+
+    .phone-description h3 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .phone-description p {
+      max-width: 300px;
+      margin: 7px 0 0;
+      color: var(--preview-muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .phone-frame {
+      width: 218px;
+      flex: 0 0 218px;
+      padding: 11px 10px 13px;
+      border: 2px solid #555;
+      border-radius: 25px;
+      background: #090909;
+    }
+
+    .phone-speaker {
+      width: 36px;
+      height: 4px;
+      margin: 0 auto 10px;
+      border-radius: 4px;
+      background: #555;
+    }
+
+    .phone-screen {
+      overflow: hidden;
+      border-radius: 13px;
+      background: var(--preview-card);
+    }
+
+    .phone-thumbnail {
+      width: 100%;
+      max-width: 168px;
+      margin: 0 auto;
+    }
+
+    .phone-info {
+      display: flex;
+      gap: 8px;
+      padding: 9px 8px 11px;
+    }
+
+    .phone-info .avatar {
+      width: 26px;
+      height: 26px;
+      flex-basis: 26px;
+      font-size: 10px;
+    }
+
+    .phone-info .video-title { font-size: 10px; }
+    .phone-info .video-meta { font-size: 9px; }
+
+    /* Footer */
+    .site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px 0 30px;
+      border-top: 1px solid #222;
+    }
+
+    .footer-copy {
+      margin: 0;
+      color: #b7b7b2;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .footer-copy strong { color: #f7f7f5; }
+
+    .instagram-button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 15px;
+      border: 1px solid var(--lime);
+      border-radius: 7px;
+      background: var(--lime);
+      color: #0A0A0A;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .instagram-button:hover { background: transparent; color: var(--lime); }
+
+    /* Responsive layout */
+    @media (max-width: 1050px) {
+      .page-shell { padding-right: 26px; padding-left: 26px; }
+      .tester-layout { grid-template-columns: minmax(230px, 280px) minmax(0, 1fr); gap: 16px; }
+      .control-panel, .preview-area { padding: 17px; }
+      .feed-preview { padding: 13px; }
+      .feed-grid { gap: 10px; }
+      .avatar, .placeholder-avatar { width: 26px; height: 26px; flex-basis: 26px; }
+      .video-info { gap: 7px; }
+      .video-title { font-size: 11px; }
+    }
+
+    @media (max-width: 760px) {
+      .page-shell { padding-right: 18px; padding-left: 18px; }
+      .site-header { min-height: 68px; }
+      .header-note { font-size: 11px; }
+      .intro { padding: 34px 0 24px; }
+      .tester-layout { grid-template-columns: 1fr; gap: 15px; padding-bottom: 38px; }
+      .control-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      .upload-control { grid-row: span 2; }
+      .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 12px; }
+      .video-title { font-size: 12px; }
+      .phone-section { align-items: center; }
+    }
+
+    @media (max-width: 480px) {
+      .page-shell { padding-right: 14px; padding-left: 14px; }
+      .brand { font-size: 13px; }
+      .header-note { max-width: 125px; text-align: right; }
+      .intro { padding-top: 29px; }
+      .intro-copy { font-size: 13px; }
+      .control-panel { grid-template-columns: 1fr; padding: 16px; }
+      .upload-control { grid-row: auto; }
+      .upload-box { min-height: 150px; }
+      .preview-area { padding: 13px; }
+      .preview-toolbar { align-items: flex-start; }
+      .feed-preview { padding: 11px; }
+      .phone-section { flex-direction: column; align-items: stretch; }
+      .phone-frame { align-self: center; }
+      .site-footer { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Header -->
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Thumbnail Tester home">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span>THUMBNAIL TESTER</span>
+      </a>
+      <span class="header-note">A quick check before you publish</span>
+    </header>
+
+    <main>
+      <!-- Introduction -->
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Preview your next upload</p>
+        <h1 id="page-title">Will they stop scrolling?</h1>
+        <p class="intro-copy">See your thumbnail in a YouTube-style home feed and on a phone. Check the details, add your video title, and try the squint test.</p>
+      </section>
+
+      <!-- Upload and editable video details -->
+      <section class="tester-layout" aria-label="Thumbnail preview tester">
+        <aside class="control-panel" aria-label="Thumbnail and video details">
+          <div class="upload-control">
+            <label class="field-label" id="upload-label" for="thumbnail-file">Thumbnail image</label>
+            <div class="upload-box" id="upload-box" role="button" tabindex="0" aria-labelledby="upload-label" aria-describedby="upload-hint upload-message">
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <p class="upload-title">Drop your image here</p>
+              <p class="upload-hint" id="upload-hint">or click to browse, or paste with Ctrl+V<br>JPG, PNG or WEBP · up to 10 MB</p>
+            </div>
+            <input class="visually-hidden" id="thumbnail-file" type="file" tabindex="-1" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-label="Choose a JPG, PNG, or WEBP thumbnail, up to 10 MB">
+            <p class="upload-message" id="upload-message" aria-live="polite"></p>
+          </div>
+
+          <div>
+            <label class="field-label" for="video-title-input">Video title</label>
+            <input class="text-field" id="video-title-input" type="text" placeholder="e.g. I Tried This for 30 Days" autocomplete="off">
+          </div>
+
+          <div>
+            <label class="field-label" for="channel-name-input">Channel name</label>
+            <input class="text-field" id="channel-name-input" type="text" placeholder="Your channel" autocomplete="off">
+          </div>
+
+          <div>
+            <label class="section-label" for="squint-range">Squint test</label>
+            <p class="squint-copy">If you can't tell what it is when blurred, the design is too busy.</p>
+            <div class="range-row">
+              <input id="squint-range" type="range" min="0" max="12" value="0" step="1" aria-label="Thumbnail blur amount">
+              <output class="range-value" id="squint-value" for="squint-range">0px</output>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Home feed and phone previews -->
+        <section class="preview-area" id="preview-area" data-theme="dark" aria-label="YouTube previews">
+          <div class="preview-toolbar">
+            <h2 class="preview-heading">Preview in context</h2>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">Switch to light mode</button>
+          </div>
+
+          <section class="feed-preview" aria-label="Home feed preview">
+            <p class="feed-label">Home feed</p>
+            <div class="feed-grid">
+              <article class="video-card">
+                <div class="thumbnail-frame">
+                  <img class="thumbnail-image" id="feed-image" alt="Your thumbnail preview in a YouTube home feed" hidden>
+                  <span class="duration">12:34</span>
+                </div>
+                <div class="video-info">
+                  <span class="avatar" id="feed-avatar" aria-hidden="true">Y</span>
+                  <div class="video-copy">
+                    <p class="video-title" id="feed-title">Your video title goes here</p>
+                    <p class="video-meta"><span id="feed-channel">Your channel</span><br>1.2M views</p>
+                  </div>
+                </div>
+              </article>
+
+              <article class="video-card feed-card-placeholder" aria-hidden="true">
+                <div class="thumbnail-frame placeholder-thumb"></div>
+                <div class="video-info"><span class="placeholder-avatar"></span><div class="placeholder-lines"><span></span><span></span></div></div>
+              </article>
+              <article class="video-card feed-card-placeholder" aria-hidden="true">
+                <div class="thumbnail-frame placeholder-thumb"></div>
+                <div class="video-info"><span class="placeholder-avatar"></span><div class="placeholder-lines"><span></span><span></span></div></div>
+              </article>
+              <article class="video-card feed-card-placeholder" aria-hidden="true">
+                <div class="thumbnail-frame placeholder-thumb"></div>
+                <div class="video-info"><span class="placeholder-avatar"></span><div class="placeholder-lines"><span></span><span></span></div></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="phone-section" aria-label="Phone-size preview">
+            <div class="phone-description">
+              <h3>On a phone</h3>
+              <p>A smaller view makes it easier to check whether the main subject and title still stand out.</p>
+            </div>
+            <div class="phone-frame">
+              <div class="phone-speaker" aria-hidden="true"></div>
+              <div class="phone-screen">
+                <div class="thumbnail-frame phone-thumbnail">
+                  <img class="thumbnail-image" id="phone-image" alt="Your thumbnail preview on a phone" hidden>
+                  <span class="duration">12:34</span>
+                </div>
+                <div class="phone-info">
+                  <span class="avatar" id="phone-avatar" aria-hidden="true">Y</span>
+                  <div class="video-copy">
+                    <p class="video-title" id="phone-title">Your video title goes here</p>
+                    <p class="video-meta" id="phone-channel">Your channel</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <p class="footer-copy">Made by <strong>@THUMBS_4__U.</strong> Want a thumbnail that passes this test?</p>
+      <a class="instagram-button" href="https://www.instagram.com/thumbs_4__u/" target="_blank" rel="noopener noreferrer">Get a thumbnail</a>
+    </footer>
+  </div>
+
+  <script>
+    /* Upload handling and live preview controls */
+    const uploadBox = document.getElementById("upload-box");
+    const fileInput = document.getElementById("thumbnail-file");
+    const uploadMessage = document.getElementById("upload-message");
+    const previewImages = [
+      document.getElementById("feed-image"),
+      document.getElementById("phone-image")
+    ];
+    let activeObjectUrl = "";
+    let uploadRequest = 0;
+
+    function showUploadMessage(message, type) {
+      uploadMessage.textContent = message;
+      uploadMessage.className = "upload-message" + (type ? " is-" + type : "");
+    }
+
+    function isSupportedImage(file) {
+      const extension = file.name.split(".").pop().toLowerCase();
+      const supportedExtensions = ["jpg", "jpeg", "png", "webp"];
+      const supportedTypes = ["image/jpeg", "image/png", "image/webp"];
+      return supportedExtensions.includes(extension) &&
+        (!file.type || supportedTypes.includes(file.type.toLowerCase()));
+    }
+
+    function handleImageFile(file) {
+      const requestId = ++uploadRequest;
+      if (!file) return;
+
+      if (!isSupportedImage(file)) {
+        showUploadMessage("Unsupported file. Choose a JPG, PNG, or WEBP image.", "error");
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        showUploadMessage("This image is over 10 MB. Choose a smaller file.", "error");
+        return;
+      }
+
+      showUploadMessage("Loading image…", "");
+      const objectUrl = URL.createObjectURL(file);
+      const imageCheck = new Image();
+
+      imageCheck.onload = function () {
+        if (requestId !== uploadRequest) {
+          URL.revokeObjectURL(objectUrl);
+          return;
+        }
+
+        previewImages.forEach(function (image) {
+          image.src = objectUrl;
+          image.hidden = false;
+        });
+        if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
+        activeObjectUrl = objectUrl;
+        showUploadMessage("Thumbnail loaded. Your image stays in this browser.", "success");
+      };
+
+      imageCheck.onerror = function () {
+        URL.revokeObjectURL(objectUrl);
+        if (requestId === uploadRequest) {
+          showUploadMessage("This image couldn't be loaded. Try a valid JPG, PNG, or WEBP file.", "error");
+        }
+      };
+
+      imageCheck.src = objectUrl;
+    }
+
+    uploadBox.addEventListener("click", function () {
+      fileInput.click();
+    });
+
+    uploadBox.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener("change", function () {
+      handleImageFile(fileInput.files[0]);
+      fileInput.value = "";
+    });
+
+    ["dragenter", "dragover"].forEach(function (eventName) {
+      uploadBox.addEventListener(eventName, function (event) {
+        event.preventDefault();
+        uploadBox.classList.add("is-dragging");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(function (eventName) {
+      uploadBox.addEventListener(eventName, function (event) {
+        event.preventDefault();
+        uploadBox.classList.remove("is-dragging");
+      });
+    });
+
+    uploadBox.addEventListener("drop", function (event) {
+      handleImageFile(event.dataTransfer.files[0]);
+    });
+
+    document.addEventListener("paste", function (event) {
+      const items = Array.from(event.clipboardData ? event.clipboardData.items : []);
+      const imageItem = items.find(function (item) {
+        return item.kind === "file" && item.type.indexOf("image/") === 0;
+      });
+      if (imageItem) {
+        const pastedFile = imageItem.getAsFile();
+        if (pastedFile) handleImageFile(pastedFile);
+      } else if (items.some(function (item) { return item.kind === "file"; })) {
+        showUploadMessage("Unsupported file. Paste a JPG, PNG, or WEBP image.", "error");
+      }
+    });
+
+    /* Live title and channel updates */
+    const titleInput = document.getElementById("video-title-input");
+    const channelInput = document.getElementById("channel-name-input");
+
+    function updateTextPreviews() {
+      const title = titleInput.value.trim() || "Your video title goes here";
+      const channel = channelInput.value.trim() || "Your channel";
+      document.getElementById("feed-title").textContent = title;
+      document.getElementById("phone-title").textContent = title;
+      document.getElementById("feed-channel").textContent = channel;
+      document.getElementById("phone-channel").textContent = channel;
+      const initial = channel.charAt(0) || "Y";
+      document.getElementById("feed-avatar").textContent = initial;
+      document.getElementById("phone-avatar").textContent = initial;
+    }
+
+    titleInput.addEventListener("input", updateTextPreviews);
+    channelInput.addEventListener("input", updateTextPreviews);
+
+    /* Preview theme toggle */
+    const previewArea = document.getElementById("preview-area");
+    const themeToggle = document.getElementById("theme-toggle");
+
+    themeToggle.addEventListener("click", function () {
+      const isLight = previewArea.dataset.theme === "light";
+      previewArea.dataset.theme = isLight ? "dark" : "light";
+      themeToggle.textContent = isLight ? "Switch to light mode" : "Switch to dark mode";
+      themeToggle.setAttribute("aria-pressed", String(!isLight));
+    });
+
+    /* Squint blur slider */
+    const squintRange = document.getElementById("squint-range");
+    const squintValue = document.getElementById("squint-value");
+
+    squintRange.addEventListener("input", function () {
+      const blur = Number(squintRange.value);
+      squintValue.value = blur + "px";
+      squintValue.textContent = blur + "px";
+      previewImages.forEach(function (image) {
+        image.style.filter = "blur(" + blur + "px)";
+      });
+    });
+
+    window.addEventListener("beforeunload", function () {
+      if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
+    });
+  </script>
+</body>
+</html>

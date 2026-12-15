@@ -1,0 +1,208 @@
+/* ===== Client feedback section =====
+   Uses the shared palette from style.css. */
+
+.testimonials-section { padding-top: 70px; }
+
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 8px;
+}
+
+.testimonial-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 28px 24px;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface), var(--surface));
+  box-shadow: 0 18px 36px color-mix(in srgb, color-mix(in srgb, var(--bg) 30%, transparent) 30%, transparent);
+}
+
+/* Staggered rhythm on desktop so the grid does not look like four identical boxes. */
+.testimonial-card:nth-child(even) { transform: translateY(18px); }
+
+.testimonial-card::before {
+  content: "\201C";
+  position: absolute;
+  top: 6px;
+  right: 22px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 5rem;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.t-stars { display: inline-flex; gap: 3px; font-size: 1.05rem; letter-spacing: 0; }
+.t-star { color: color-mix(in srgb, var(--white) 42%, transparent); }
+.t-star.is-on { color: var(--accent); }
+
+.t-quote {
+  color: var(--text);
+  font-size: 1.02rem;
+  line-height: 1.75;
+  max-width: 62ch;
+}
+
+.t-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.t-avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  color: var(--on-accent);
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.t-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.t-name { display: block; font-weight: 700; }
+.t-role { display: block; color: var(--text-muted); font-size: 0.88rem; margin-top: 2px; }
+
+/* ---------- Owner tools (hidden unless Owner Mode is on) ---------- */
+.t-owner-tools,
+.t-actions,
+.t-sample-flag { display: none; }
+
+body.owner-mode .t-owner-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px dashed var(--accent);
+  background: var(--surface);
+}
+body.owner-mode .t-actions { display: flex; gap: 8px; position: absolute; top: 14px; right: 16px; z-index: 2; }
+body.owner-mode .t-sample-flag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.75rem;
+}
+.t-owner-note { flex: 1 1 280px; color: var(--text-muted); font-size: 0.86rem; }
+.t-small-btn { padding: 9px 16px; font-size: 0.82rem; }
+body.owner-mode .testimonial-card::before { display: none; }
+
+/* ---------- Inline editor ---------- */
+.t-form { display: flex; flex-direction: column; gap: 14px; }
+.t-form .field-group { display: flex; flex-direction: column; gap: 6px; }
+.t-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.t-photo-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.t-photo-row .t-avatar { width: 64px; height: 64px; }
+.t-form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.t-form-status { min-height: 1.2em; font-size: 0.86rem; color: var(--text-muted); }
+.t-form-status.error { color: var(--danger); }
+
+@media (max-width: 860px) {
+  .testimonials-grid { grid-template-columns: 1fr; }
+  .testimonial-card:nth-child(even) { transform: none; }
+  .t-form-row { grid-template-columns: 1fr; }
+  .testimonials-section { padding-top: 56px; }
+  /* Owner Mode: keep Edit/Delete on their own row so they do not cover the sample tag */
+  body.owner-mode .testimonial-card { padding-top: 64px; }
+}
+
+/* Rating dropdown matches the other inputs */
+.t-form select {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.t-form select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Owner Mode: click the round photo to change it ---------- */
+.t-avatar-wrap { position: relative; flex: 0 0 auto; display: inline-flex; }
+.t-avatar-btn {
+  position: relative;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+}
+.t-avatar-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.t-avatar-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--white);
+  font-family: "Inter", sans-serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.t-avatar-btn:hover .t-avatar-hint,
+.t-avatar-btn:focus-visible .t-avatar-hint { opacity: 1; }
+/* Touch screens cannot hover, so show a small camera dot instead */
+@media (hover: none) {
+  .t-avatar-btn::after {
+    content: "\1F4F7";
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    font-size: 0.7rem;
+  }
+}
+.t-avatar-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.t-avatar-remove:hover { border-color: var(--danger); color: var(--danger); }
+.t-avatar.is-clickable { cursor: pointer; }
+
+/* Clear outline for the rating select on the black background */
+.t-form select { border-color: var(--white); }

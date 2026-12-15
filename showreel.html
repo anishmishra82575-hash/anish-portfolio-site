@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Showreel | Anish Mishra, Thumbnail Designer</title>
+    <meta name="description" content="A moving showreel of YouTube thumbnail designs by Anish Mishra." />
+    <meta name="theme-color" content="#0A0A0A" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C6F432'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='700' text-anchor='middle' fill='%230A0A0A' font-family='Arial'%3EA%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- style.css gives this page the same colors, fonts and buttons as the main site -->
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="showreel.css" />
+  </head>
+  <body class="sr-body">
+    <div class="sr-scroll-track" id="sr-scroll-track">
+    <main class="sr-scene" id="scene">
+      <!-- Background: lime glow, dot grid, small plus marks -->
+      <div class="sr-bg" aria-hidden="true"></div>
+      <span class="sr-plus" style="left: 6%; top: 46%" aria-hidden="true">+</span>
+      <span class="sr-plus" style="left: 93%; top: 42%; animation-delay: -1s" aria-hidden="true">+</span>
+      <span class="sr-plus" style="left: 22%; top: 20%; animation-delay: -2s" aria-hidden="true">+</span>
+      <span class="sr-plus" style="left: 78%; top: 24%; animation-delay: -0.5s" aria-hidden="true">+</span>
+      <span class="sr-plus" style="left: 12%; top: 88%; animation-delay: -1.5s" aria-hidden="true">+</span>
+      <span class="sr-plus" style="left: 88%; top: 84%; animation-delay: -2.5s" aria-hidden="true">+</span>
+      <span class="sr-tri sr-tri-l" aria-hidden="true"></span>
+      <span class="sr-tri sr-tri-r" aria-hidden="true"></span>
+
+      <!-- Top bar: back button, small label, crosshair -->
+      <header class="sr-top">
+        <div class="sr-top-left">
+          <a class="sr-back" href="index.html" aria-label="Back to main site">&larr;</a>
+          <p class="sr-welcome">WELCOME<br />TO MY</p>
+        </div>
+        <svg class="sr-cross" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="19" fill="none" stroke="#fff" stroke-width="1.5" />
+          <circle cx="22" cy="22" r="7" fill="none" stroke="#fff" stroke-width="1.5" />
+          <path d="M22 0v12M22 32v12M0 22h12M32 22h12" stroke="#fff" stroke-width="1.5" />
+          <circle cx="22" cy="22" r="2.2" fill="#C6F432" />
+        </svg>
+      </header>
+
+      <!-- Giant title. The lime bar is part of the same drawing, so the outline turns black where it crosses the bar. -->
+      <svg class="sr-title" id="sr-title" viewBox="0 0 1400 400" role="img" aria-label="Portfolio">
+        <defs>
+          <linearGradient id="srStroke" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1400" y2="0">
+            <stop offset="0" stop-color="#FFFFFF" />
+            <stop offset="0.442857142857" stop-color="#FFFFFF" />
+            <stop offset="0.442857142857" stop-color="#0A0A0A" />
+            <stop offset="0.557142857143" stop-color="#0A0A0A" />
+            <stop offset="0.557142857143" stop-color="#FFFFFF" />
+            <stop offset="1" stop-color="#FFFFFF" />
+          </linearGradient>
+          <clipPath id="srSlice"><rect x="-100" y="96" width="1600" height="84" /></clipPath>
+        </defs>
+        <rect class="sr-block" x="620" y="-300" width="160" height="620" fill="#C6F432" />
+        <g class="sr-title-main">
+          <text class="sr-title-text" x="700" y="270" text-anchor="middle" textLength="1300" lengthAdjust="spacingAndGlyphs">PORTFOLIO</text>
+        </g>
+        <g clip-path="url(#srSlice)">
+          <g class="sr-slice">
+            <text class="sr-title-text" x="700" y="270" text-anchor="middle" textLength="1300" lengthAdjust="spacingAndGlyphs">PORTFOLIO</text>
+          </g>
+        </g>
+      </svg>
+
+      <!-- Orbit ring (flattened circle with moving text). Size and position are set by showreel.js -->
+      <svg class="sr-orbit" id="sr-orbit" viewBox="-460 -460 920 920" aria-hidden="true">
+        <circle r="420" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-dasharray="3 12" />
+        <circle r="380" fill="none" stroke="rgba(198,244,50,0.35)" stroke-width="1.5" />
+        <g class="sr-orbit-spin">
+          <path id="srOrbitPath" d="M -420 0 A 420 420 0 1 1 420 0 A 420 420 0 1 1 -420 0" fill="none" />
+          <text class="sr-orbit-text" textLength="2600" lengthAdjust="spacing">
+            <textPath href="#srOrbitPath">ANISH MISHRA &#8226; THUMBNAIL DESIGNER &#8226; SELECTED WORK &#8226; CUSTOM &#8226; BOLD &#8226; CLEAN &#8226; HIGH-IMPACT &#8226; </textPath>
+          </text>
+        </g>
+      </svg>
+
+      <!-- Centre card (the 16:9 thumbnail cards are added around it by showreel.js) -->
+      <div class="sr-center" id="sr-center" aria-hidden="true">
+        <div class="sr-center-top"><span>Portfolio</span><span>+</span></div>
+        <div class="sr-center-mark">AM</div>
+        <div class="sr-center-bottom">
+          <span>Thumbnail<br />Designer</span>
+          <div class="sr-bar"><i></i></div>
+        </div>
+      </div>
+
+      <!-- Bottom bar -->
+      <footer class="sr-bottom">
+        <div class="sr-pill"><span class="status-dot"></span>Available for freelance projects</div>
+        <div class="sr-actions">
+          <a class="primary-btn" href="index.html#contact">Let's Work Together</a>
+          <a class="secondary-btn" href="index.html#portfolio">View Full Portfolio</a>
+        </div>
+        <div class="sr-counter" aria-live="off">
+          <span class="sr-counter-label">Now showing</span>
+          <strong id="sr-count">01 / 10</strong>
+        </div>
+      </footer>
+      <aside class="sr-scene-indicator" aria-label="Showreel scenes">
+        <span class="sr-scene-count" id="sr-scene-count" aria-live="polite">01 / 04</span>
+        <nav class="sr-scene-dots" aria-label="Go to scene">
+          <button type="button" class="sr-scene-dot is-active" data-scene-target="0" aria-label="Go to scene 1: Portfolio" aria-current="step"></button>
+          <button type="button" class="sr-scene-dot" data-scene-target="1" aria-label="Go to scene 2: Work"></button>
+          <button type="button" class="sr-scene-dot" data-scene-target="2" aria-label="Go to scene 3: Style"></button>
+          <button type="button" class="sr-scene-dot" data-scene-target="3" aria-label="Go to scene 4: Clients"></button>
+        </nav>
+      </aside>
+      <div class="sr-scroll-hint" id="sr-scroll-hint" aria-hidden="true">
+        <span>Scroll</span><i></i>
+      </div>
+    </main>
+    </div>
+
+    <!-- Full size viewer -->
+    <div class="sr-lightbox" id="sr-lightbox" role="dialog" aria-modal="true" aria-label="Full size thumbnail" aria-hidden="true">
+      <button type="button" class="sr-lightbox-close" id="sr-lightbox-close" aria-label="Close preview">&times;</button>
+      <img id="sr-lightbox-img" alt="" />
+    </div>
+
+    <script src="showreel.js"></script>
+  </body>
+</html>

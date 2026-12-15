@@ -1,0 +1,726 @@
+/* ===== Showcase page (pricing + floating rows + owner editor) =====
+   Reuses the palette, fonts and buttons from style.css. */
+
+.showcase-pricing,
+.showcase-rows-section { padding-top: 70px; }
+
+/* ---------- Pricing ---------- */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+  margin-top: 8px;
+}
+
+.price-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 30px 26px 26px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface), var(--surface));
+  box-shadow: 0 18px 36px color-mix(in srgb, color-mix(in srgb, var(--bg) 30%, transparent) 30%, transparent);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.price-card:not(.is-featured) {
+  background: var(--white);
+  background-image: none;
+  color: var(--on-white);
+}
+.price-card:not(.is-featured) .plan-name,
+.price-card:not(.is-featured) .plan-price .full,
+.price-card:not(.is-featured) .plan-per,
+.price-card:not(.is-featured) .plan-desc,
+.price-card:not(.is-featured) .plan-perks li,
+.price-card:not(.is-featured) .plan-check {
+  color: var(--on-white);
+}
+
+.price-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+
+.price-card.is-featured {
+  padding: 40px 30px 30px;
+  border: 2px solid var(--accent);
+  background: var(--surface-2);
+  box-shadow: 0 26px 60px color-mix(in srgb, color-mix(in srgb, var(--bg) 30%, transparent) 30%, transparent);
+  transform: translateY(-10px);
+}
+.price-card.is-featured:hover { transform: translateY(-14px); }
+
+.price-badge {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px color-mix(in srgb, color-mix(in srgb, var(--bg) 30%, transparent) 30%, transparent);
+}
+
+.plan-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.plan-name .plan-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: var(--on-accent);
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: 0;
+}
+
+.plan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 18px;
+}
+
+.plan-price .current {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(2.6rem, 4vw, 3.3rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.plan-price .full {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  opacity: 0.75;
+}
+
+.plan-per {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.save-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 14px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: var(--on-accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.plan-desc {
+  margin-top: 16px;
+  color: var(--text-muted);
+  font-size: 0.97rem;
+}
+
+.plan-cta {
+  width: 100%;
+  margin-top: 22px;
+}
+
+.price-card:not(.is-featured) .plan-cta {
+  background: var(--on-white);
+  border: 1px solid var(--on-white);
+  color: var(--white);
+  box-shadow: none;
+}
+.price-card:not(.is-featured) .plan-cta:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.price-card:not(.is-featured) button.primary-btn,
+.price-card:not(.is-featured) button.secondary-btn,
+.price-card:not(.is-featured) .portfolio-action-btn {
+  background: var(--on-white);
+  border-color: var(--on-white);
+  color: var(--white);
+}
+.price-card:not(.is-featured) button.primary-btn:hover,
+.price-card:not(.is-featured) button.secondary-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.price-card:not(.is-featured) :focus-visible {
+  outline: 2px solid var(--on-white);
+  outline-offset: 3px;
+}
+.price-card:not(.is-featured) .plan-hint,
+.price-card:not(.is-featured) .plan-form-status {
+  color: var(--on-white);
+}
+.price-card:not(.is-featured) .field-group label {
+  color: var(--on-white);
+}
+.price-card:not(.is-featured) .field-group input,
+.price-card:not(.is-featured) .field-group textarea {
+  background: var(--white);
+  border-color: var(--border);
+  color: var(--on-white);
+}
+.price-card:not(.is-featured) .field-group input::placeholder,
+.price-card:not(.is-featured) .field-group textarea::placeholder {
+  color: var(--on-white);
+}
+
+.plan-perks {
+  list-style: none;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 12px;
+}
+
+.plan-perks li {
+  position: relative;
+  padding-left: 26px;
+  color: var(--text);
+  font-size: 0.94rem;
+}
+
+.plan-perks li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 6px;
+  width: 12px;
+  height: 7px;
+  border-left: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg);
+}
+
+.plan-perks li.perk::before {
+  border-color: var(--accent);
+}
+
+.pricing-note {
+  margin-top: 30px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+/* ---------- Floating thumbnail rows ---------- */
+.showcase-rows {
+  display: grid;
+  gap: 22px;
+  padding: 10px 0;
+  overflow: hidden;
+}
+
+.showcase-row {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--bg) 9%, var(--bg) 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, var(--bg) 9%, var(--bg) 91%, transparent 100%);
+}
+
+.showcase-track {
+  display: flex;
+  width: max-content;
+  gap: 0;
+  padding: 4px 0;
+  animation: showcase-scroll-left var(--dur, 60s) linear infinite;
+  will-change: transform;
+}
+
+.showcase-half {
+  display: flex;
+  flex: none;
+}
+
+.showcase-row.is-reverse .showcase-track {
+  animation-name: showcase-scroll-right;
+}
+
+.showcase-row:hover .showcase-track {
+  animation-play-state: paused;
+}
+
+@keyframes showcase-scroll-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes showcase-scroll-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.showcase-item {
+  flex: none;
+  width: var(--item-w, 340px);
+  margin-right: var(--gap, 22px);
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 16px 34px color-mix(in srgb, color-mix(in srgb, var(--bg) 30%, transparent) 30%, transparent);
+}
+
+.showcase-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.showcase-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--on-accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--accent);
+}
+
+/* ---------- Owner editor ---------- */
+.showcase-editor { margin-top: 48px; }
+
+.showcase-editor-panel {
+  display: grid;
+  gap: 18px;
+  padding: 26px 24px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface), var(--surface));
+}
+
+.showcase-editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.showcase-editor-head h3 {
+  margin-top: 10px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: -0.04em;
+}
+
+.showcase-editor-note {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+.showcase-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.showcase-editor-rows {
+  display: grid;
+  gap: 22px;
+}
+
+.editor-row {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--white);
+}
+
+.editor-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.editor-row-head strong {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.05rem;
+  color: var(--on-white);
+}
+
+.editor-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.editor-thumb {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.editor-thumb-img {
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.editor-thumb-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.editor-thumb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.editor-thumb-actions .portfolio-action-btn {
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+.editor-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px dashed var(--accent);
+  color: var(--on-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: var(--accent);
+}
+
+.editor-add:hover { background: var(--accent-hover); }
+
+.editor-empty {
+  color: #404040;
+  font-size: 0.86rem;
+}
+
+.visually-hidden-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 980px) {
+  .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .price-card.is-featured { transform: none; }
+  .price-card.is-featured:hover { transform: translateY(-4px); }
+  .pricing-grid .price-card:nth-child(3) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .showcase-pricing,
+  .showcase-rows-section { padding-top: 56px; }
+
+  .pricing-grid { grid-template-columns: 1fr; gap: 26px; }
+
+  /* Middle (featured) card first on mobile */
+  .price-card.is-featured { order: -1; }
+  .pricing-grid .price-card:nth-child(3) { grid-column: auto; }
+
+  .price-card,
+  .price-card.is-featured { padding: 28px 22px 24px; }
+  .price-card.is-featured { padding-top: 36px; }
+
+  .showcase-item { --item-w: 240px; --gap: 14px; }
+}
+
+/* ---------- Reduced motion: no drifting, allow manual scroll ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .showcase-track { animation: none; }
+  .showcase-row {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+
+/* ---------- Pause control ---------- */
+.showcase-pause-btn { margin-top: 14px; }
+.showcase-rows.is-paused .showcase-track { animation-play-state: paused; }
+
+/* ---------- Owner Mode: pricing editor ---------- */
+.price-owner-tools { display: none; }
+body.owner-mode .price-owner-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 26px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px dashed var(--accent);
+  background: var(--surface);
+}
+.price-owner-note { flex: 1 1 280px; margin: 0; color: var(--text-muted); font-size: 0.86rem; }
+.price-owner-status { margin: 0; color: var(--text-muted); font-size: 0.86rem; }
+.plan-edit-btn { position: absolute; top: 14px; right: 14px; z-index: 2; }
+.plan-form { display: flex; flex-direction: column; gap: 14px; }
+.plan-form .field-group { display: flex; flex-direction: column; gap: 6px; }
+.plan-hint { color: var(--text-muted); font-size: 0.8rem; }
+.plan-check { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
+.plan-check input { width: auto; }
+.plan-form-status { min-height: 1.2em; margin: 0; color: var(--text-muted); font-size: 0.86rem; }
+.plan-form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+
+/* =====================================================================
+   Premium DUO card + quiet side cards
+   The middle card glows and uses the lime accent. The side cards are
+   flat and gray so the eye goes to the middle one first.
+   ===================================================================== */
+
+/* Room for the lift and the glow so nothing gets clipped */
+.pricing-grid { padding: 28px 0; }
+
+/* ---------- Side cards (SINGLE and TRIO): quiet ---------- */
+.pricing-grid .price-card:not(.is-featured) {
+  background: #111111;
+  background-image: none;
+  border: 1px solid #262626;
+  color: var(--text-muted);
+  box-shadow: none;
+}
+.pricing-grid .price-card:not(.is-featured):hover {
+  transform: translateY(-3px);
+  border-color: #4A4A4A;
+}
+.pricing-grid .price-card:not(.is-featured) .plan-name { color: #D4D4D4; }
+.pricing-grid .price-card:not(.is-featured) .plan-name .plan-count {
+  background: transparent;
+  border: 1px solid #3A3A3A;
+  color: #A3A3A3;
+}
+.pricing-grid .price-card:not(.is-featured) .plan-price .current { color: var(--text); }
+.pricing-grid .price-card:not(.is-featured) .plan-price .full,
+.pricing-grid .price-card:not(.is-featured) .plan-per,
+.pricing-grid .price-card:not(.is-featured) .plan-desc,
+.pricing-grid .price-card:not(.is-featured) .plan-hint,
+.pricing-grid .price-card:not(.is-featured) .plan-form-status,
+.pricing-grid .price-card:not(.is-featured) .plan-check {
+  color: var(--text-muted);
+}
+.pricing-grid .price-card:not(.is-featured) .save-tag {
+  background: #1C1C1C;
+  border: 1px solid #2A2A2A;
+  color: #A3A3A3;
+}
+.pricing-grid .price-card:not(.is-featured) .plan-perks { border-top-color: #262626; }
+.pricing-grid .price-card:not(.is-featured) .plan-perks li { color: var(--text-muted); }
+.pricing-grid .price-card:not(.is-featured) .plan-perks li::before,
+.pricing-grid .price-card:not(.is-featured) .plan-perks li.perk::before {
+  border-color: #737373;
+}
+
+/* Side buttons: outline only, no glow */
+.pricing-grid .price-card:not(.is-featured) .plan-cta,
+.pricing-grid .price-card:not(.is-featured) button.primary-btn,
+.pricing-grid .price-card:not(.is-featured) button.secondary-btn,
+.pricing-grid .price-card:not(.is-featured) .portfolio-action-btn {
+  background: transparent;
+  border: 1px solid #3A3A3A;
+  color: #E5E5E5;
+  box-shadow: none;
+}
+.pricing-grid .price-card:not(.is-featured) .plan-cta:hover,
+.pricing-grid .price-card:not(.is-featured) button.primary-btn:hover,
+.pricing-grid .price-card:not(.is-featured) button.secondary-btn:hover,
+.pricing-grid .price-card:not(.is-featured) .portfolio-action-btn:hover {
+  background: #1C1C1C;
+  border-color: #6B6B6B;
+  color: var(--white);
+  box-shadow: none;
+}
+.pricing-grid .price-card:not(.is-featured) .plan-cta::after { display: none; }
+.pricing-grid .price-card:not(.is-featured) :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Owner Mode forms inside the side cards: keep them dark and readable */
+.pricing-grid .price-card:not(.is-featured) .field-group label { color: var(--text); }
+.pricing-grid .price-card:not(.is-featured) .field-group input,
+.pricing-grid .price-card:not(.is-featured) .field-group textarea {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+.pricing-grid .price-card:not(.is-featured) .field-group input::placeholder,
+.pricing-grid .price-card:not(.is-featured) .field-group textarea::placeholder {
+  color: var(--text-muted);
+}
+
+/* ---------- Middle card (DUO): premium ---------- */
+.pricing-grid .price-card.is-featured {
+  position: relative;
+  isolation: isolate;
+  border: 1.5px solid transparent;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(198, 244, 50, 0.16) 0%, rgba(198, 244, 50, 0) 55%),
+    linear-gradient(180deg, #1C1C1C 0%, #0F0F0F 100%);
+  box-shadow:
+    0 0 0 1px rgba(198, 244, 50, 0.25),
+    0 20px 60px -10px rgba(198, 244, 50, 0.28),
+    0 0 120px -20px rgba(198, 244, 50, 0.18);
+  transform: translateY(-8px) scale(1.04);
+  z-index: 2;
+}
+.pricing-grid .price-card.is-featured:hover {
+  transform: translateY(-12px) scale(1.04);
+  border-color: transparent;
+}
+
+/* Gradient border: bright lime at the top, soft at the bottom */
+.pricing-grid .price-card.is-featured::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(180deg, var(--accent) 0%, rgba(198, 244, 50, 0.15) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* Light sweep across the card on hover */
+.pricing-grid .price-card.is-featured::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.1) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  transition: background-position 0.9s ease;
+  pointer-events: none;
+}
+.pricing-grid .price-card.is-featured:hover::after { background-position: -50% 0; }
+
+/* Slow glow pulse (only for people who have not asked for less motion) */
+@keyframes duo-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(198, 244, 50, 0.25),
+      0 20px 60px -10px rgba(198, 244, 50, 0.22),
+      0 0 120px -20px rgba(198, 244, 50, 0.12);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(198, 244, 50, 0.4),
+      0 24px 70px -8px rgba(198, 244, 50, 0.4),
+      0 0 140px -16px rgba(198, 244, 50, 0.26);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pricing-grid .price-card.is-featured { animation: duo-glow 4.5s ease-in-out infinite; }
+}
+
+/* Badge: lime pill with a small glow */
+.pricing-grid .price-card.is-featured .price-badge {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 22px rgba(198, 244, 50, 0.55);
+}
+
+/* Text */
+.pricing-grid .price-card.is-featured .plan-name { color: var(--text); }
+.pricing-grid .price-card.is-featured .plan-name .plan-count {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.pricing-grid .price-card.is-featured .plan-price .current {
+  color: var(--white);
+  font-size: clamp(2.9rem, 4.4vw, 3.7rem);
+}
+.pricing-grid .price-card.is-featured .plan-price .full { color: var(--text-muted); }
+.pricing-grid .price-card.is-featured .plan-per { color: rgba(255, 255, 255, 0.78); }
+.pricing-grid .price-card.is-featured .plan-desc { color: rgba(255, 255, 255, 0.82); }
+.pricing-grid .price-card.is-featured .save-tag {
+  background: rgba(198, 244, 50, 0.14);
+  border: 1px solid rgba(198, 244, 50, 0.45);
+  color: var(--accent);
+}
+
+/* Button: solid lime with a glow and a small sparkle */
+.pricing-grid .price-card.is-featured .plan-cta {
+  background: var(--accent);
+  border: 0;
+  color: var(--on-accent);
+  box-shadow: 0 8px 30px rgba(198, 244, 50, 0.45);
+}
+.pricing-grid .price-card.is-featured .plan-cta::before {
+  content: "\2726";
+  margin-right: 8px;
+}
+.pricing-grid .price-card.is-featured .plan-cta:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(198, 244, 50, 0.6);
+}
+
+/* Feature list: faint lime divider, white text, lime checks */
+.pricing-grid .price-card.is-featured .plan-perks {
+  border-top: 1px solid;
+  border-image: linear-gradient(90deg, transparent, rgba(198, 244, 50, 0.55), transparent) 1;
+}
+.pricing-grid .price-card.is-featured .plan-perks li { color: var(--white); }
+
+/* Smaller screens: no scale, so the card never overflows the page */
+@media (max-width: 980px) {
+  .pricing-grid .price-card.is-featured { transform: none; }
+  .pricing-grid .price-card.is-featured:hover { transform: translateY(-4px); }
+}
